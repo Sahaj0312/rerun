@@ -77,13 +77,62 @@ private nonisolated final class OfflineOnly: URLProtocol, @unchecked Sendable {
         precondition(track.cues[0].line.text == "Was that our train?")
         precondition(track.cues[0].hint(0) == nil && track.cues[0].hint(1) == "Was…")
         precondition(track.cues[0].hint(2) == track.cues[0].line.text)
+        await checkHistory(file, count: nil)
         try await fullRun(file, track: track)
         try await overrides(file, track: track, script: script)
+        await checkHistory(file, count: 2)
         try await specialCues(file)
+        await checkHistory(file, count: 3)
+        try await practiceAgain(file, track: track)
+        await checkHistory(file, count: 5)
+        let copy = try await store.importFile(ScriptImport(selected: source))
+        let mark = RehearsalBookmark(index: 0, identity: "copy", hidden: true, automatic: false, finished: false)
+        let journal = RehearsalJournal.shared
+        try await journal.save(mark, file: copy, role: track.role, practice: .distantPast)
+        let both = await journal.history(for: [copy, file])
+        precondition(both.entries.map(\.id) == [file.id, copy.id])
+        let damaged = folder.appending(path: ".rehearsals").appending(component: copy.id)
+            .appending(component: "practice.json")
+        try Data("invalid".utf8).write(to: damaged)
+        let partial = await journal.history(for: [copy, file])
+        precondition(partial.incomplete && partial.entries.map(\.id) == [file.id])
+        try await store.remove(copy)
         try await store.remove(file)
+        await checkHistory(file, count: nil)
         let deleted = await RehearsalJournal.shared.load(file, role: track.role)
         precondition(deleted == nil)
         print("Passed shared, unconfirmed, missing and damaged audio, per-role bookmarks and deletion")
+    }
+
+    static func checkHistory(_ file: Script, count: Int?) async {
+        let history = await RehearsalJournal().history(for: [file])
+        precondition(!history.incomplete && history.entries.first?.record.count == count)
+        if count != nil { precondition(history.entries.first?.script.title == file.title) }
+    }
+
+    static func practiceAgain(_ file: Script, track: RehearsalTrack) async throws {
+        let run = RehearsalSession(file: file, track: track, start: 1, hidden: false,
+                                  automatic: false, sound: Stage())
+        run.begin()
+        run.next() // Cast line
+        run.pause()
+        run.begin()
+        await run.waitForSave()
+        await checkHistory(file, count: 3)
+        run.next() // First actor line
+        run.previous()
+        run.replay()
+        run.next()
+        run.jump(to: track.cues.count - 1)
+        run.next()
+        await run.waitForSave()
+        await checkHistory(file, count: 4)
+        run.restart()
+        run.next()
+        run.close()
+        run.close()
+        await run.waitForSave()
+        print("Passed practice counts for voice, manual, partial, multiple roles, replay and rehearse again")
     }
 
     static func fullRun(_ file: Script, track: RehearsalTrack) async throws {
@@ -136,6 +185,7 @@ private nonisolated final class OfflineOnly: URLProtocol, @unchecked Sendable {
         let renamed = try await ScriptStore(directory: file.url.deletingLastPathComponent())
             .rename(file, to: "New rehearsal title")
         let done = await RehearsalJournal.shared.load(renamed, role: track.role)
+        await checkHistory(renamed, count: 1)
         precondition(done?.finished == true && track.resume(done) == nil && !run.saveFailed)
         print("Passed The Last Train from local import to completion, revised partials, pauses, hidden lines and hints")
     }

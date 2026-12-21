@@ -15,7 +15,7 @@ struct ContentView: View {
 
     var body: some View {
         if let savedProfile, let profile = try? JSONDecoder().decode(RehearsalProfile.self, from: savedProfile) {
-            HomeView(profile: profile)
+            HomeView(profile: Binding(get: { profile }, set: saveProfile))
         } else {
             OnboardingFlow(answers: $answers) {
                 showingPro = true
@@ -28,7 +28,11 @@ struct ContentView: View {
 
     private func finishOnboarding() {
         answers.name = answers.trimmedName
-        savedProfile = try? JSONEncoder().encode(answers)
+        saveProfile(answers)
+    }
+
+    private func saveProfile(_ profile: RehearsalProfile) {
+        if let data = try? JSONEncoder().encode(profile) { savedProfile = data }
     }
 
     private static let registerFont: Void = {

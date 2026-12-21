@@ -5,12 +5,13 @@ struct HomeView: View {
     // Reuse the saved IDs so existing favorites become pins on upgrade.
     private static let pinsKey = "favoriteScripts"
 
-    let profile: RehearsalProfile
+    @Binding var profile: RehearsalProfile
 
     @State private var selectedTab = HomeTab.scripts
     @State private var store = ScriptStore()
     @State private var titleEdit = ScriptTitleEdit()
     @State private var scripts: [Script] = []
+    @State private var history: PracticeHistory?
     @State private var pinned = Set(UserDefaults.standard.stringArray(forKey: HomeView.pinsKey) ?? [])
     @State private var loaded = false
     @State private var targeted = false
@@ -33,13 +34,19 @@ struct HomeView: View {
                     }
             }
             Tab("Profile", systemImage: "person", value: HomeTab.profile) {
-                ProfilePage(profile: profile)
+                ProfilePage(profile: $profile, history: history,
+                            browse: { selectedTab = .scripts }, open: { openedScript = $0 })
             }
         }
         .sensoryFeedback(.selection, trigger: selectedTab)
         .tint(Color.stage)
         .preferredColorScheme(.light)
         .task { await load() }
+        .task(id: historyIDs) {
+            guard historyIDs != nil else { return }
+            let records = await RehearsalJournal.shared.history(for: scripts)
+            if !Task.isCancelled { history = records }
+        }
         .onChange(of: pinned) {
             UserDefaults.standard.set(Array(pinned), forKey: Self.pinsKey)
         }
@@ -73,9 +80,15 @@ struct HomeView: View {
         }
     }
 
+    // Reload after leaving the player, including when opened from history.
+    private var historyIDs: [String]? {
+        selectedTab == .profile && openedScript == nil && loaded ? scripts.map(\.id) : nil
+    }
+
     private func updateTitle(_ renamed: Script) {
         guard let index = scripts.firstIndex(where: { $0.id == renamed.id }) else { return }
         scripts[index] = renamed
+        history = nil
     }
 
     private func load() async {
@@ -128,6 +141,7 @@ struct HomeView: View {
         do {
             try await store.remove(script)
             scripts.removeAll { $0.id == script.id }
+            history?.entries.removeAll { $0.id == script.id }
             pinned.remove(script.id)
         } catch {
             errorMessage = error.localizedDescription
@@ -176,7 +190,7 @@ private struct HomeHeader: View {
     }
 }
 
-private struct HomePage<Content: View>: View {
+struct HomePage<Content: View>: View {
     let title: String
     @ViewBuilder var content: () -> Content
 
@@ -417,36 +431,5 @@ private struct ImportZone: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Import scripts")
         .accessibilityHint("Choose PDF, TXT or RTF files.")
-    }
-}
-
-private struct ProfilePage: View {
-    let profile: RehearsalProfile
-
-    var body: some View {
-        HomePage(title: "Hi \(profile.name)!") {
-            VStack(alignment: .leading, spacing: 16) {
-                if let project = profile.project {
-                    section("REHEARSING FOR")
-                    Text(project.rawValue)
-                }
-                section("GOALS").padding(.top, 16)
-                ForEach(RehearsalProfile.Goal.allCases.filter(profile.goals.contains), id: \.self) { goal in
-                    Text(goal.rawValue)
-                }
-            }
-            .font(.custom("Inter-Regular_Medium", size: 20, relativeTo: .body))
-        }
-    }
-
-    private func section(_ name: String) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Divider()
-            Text(name)
-                .font(.system(.caption, design: .monospaced, weight: .medium))
-                .tracking(1)
-                .foregroundStyle(Color.stage)
-        }
-        .accessibilityAddTraits(.isHeader)
     }
 }

@@ -93,15 +93,60 @@ nonisolated struct RehearsalBookmark: Codable, Equatable, Sendable {
     let finished: Bool
 }
 
+nonisolated struct PracticeRecord: Codable, Sendable {
+    let count: Int
+    let lastPracticed: Date
+}
+
+nonisolated struct PracticeHistory: Sendable {
+    struct Entry: Identifiable, Sendable {
+        let script: Script
+        let record: PracticeRecord
+        var id: String { script.id }
+    }
+
+    var entries: [Entry] = []
+    var incomplete = false
+}
+
 // A small per-role sidecar, separate from the full script. Never persist the
 // microphone transcript. Serial writes prevent old positions winning a race.
 actor RehearsalJournal {
     static let shared = RehearsalJournal()
 
-    private func url(_ file: Script, role: String) -> URL {
+    private func directory(_ file: Script) -> URL {
         file.url.deletingLastPathComponent().appending(path: ".rehearsals", directoryHint: .isDirectory)
             .appending(component: file.id, directoryHint: .isDirectory)
-            .appending(component: fingerprint(role) + ".json")
+    }
+
+    private func url(_ file: Script, role: String) -> URL {
+        directory(file).appending(component: fingerprint(role) + ".json")
+    }
+
+    // One total across all roles. Keeping it beside bookmarks ties its lifetime
+    // to the imported script, even when the display title changes.
+    private func record(for file: Script) throws -> PracticeRecord? {
+        let path = directory(file).appending(component: "practice.json")
+        do {
+            return try JSONDecoder().decode(PracticeRecord.self, from: Data(contentsOf: path))
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        }
+    }
+
+    func history(for scripts: [Script]) -> PracticeHistory {
+        var history = PracticeHistory()
+        for script in scripts {
+            do {
+                if let record = try record(for: script) {
+                    history.entries.append(.init(script: script, record: record))
+                }
+            } catch {
+                history.incomplete = true
+            }
+        }
+        history.entries.sort { $0.record.lastPracticed > $1.record.lastPracticed }
+        return history
     }
 
     func load(_ file: Script, role: String) -> RehearsalBookmark? {
@@ -109,10 +154,15 @@ actor RehearsalJournal {
         return try? JSONDecoder().decode(RehearsalBookmark.self, from: data)
     }
 
-    func save(_ mark: RehearsalBookmark, file: Script, role: String) throws {
+    func save(_ mark: RehearsalBookmark, file: Script, role: String, practice: Date? = nil) throws {
         guard FileManager.default.fileExists(atPath: file.url.path) else { return }
         let path = url(file, role: role)
         try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(mark).write(to: path, options: .atomic)
+        if let practice {
+            let previous = try record(for: file)
+            let record = PracticeRecord(count: (previous?.count ?? 0) + 1, lastPracticed: practice)
+            try JSONEncoder().encode(record).write(to: directory(file).appending(component: "practice.json"), options: .atomic)
+        }
     }
 }

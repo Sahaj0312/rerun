@@ -94,6 +94,7 @@ import Observation
     @ObservationIgnored private var endCheck: Task<Void, Never>?
     @ObservationIgnored private var saving: Task<Void, Never>?
     @ObservationIgnored private var revision = 0
+    @ObservationIgnored private var countedPractice = false
 
     init(file: Script, track: RehearsalTrack, start: Int, hidden: Bool, automatic: Bool,
          sound: any RehearsalSound) {
@@ -112,19 +113,26 @@ import Observation
     var last: Bool { index + 1 == track.cues.count }
 
     func begin() { move(to: index, paused: false) }
-    func restart() { move(to: 0, paused: false) }
+    func restart() {
+        countedPractice = false
+        move(to: 0, paused: false)
+    }
     func replay() { move(to: index, paused: false) }
     func previous() { move(to: max(0, index - 1), paused: paused) }
 
     func next() {
         guard !finished else { return }
+        // Both manual and voice advancement come through here. Playing the
+        // other characters or just opening the player isn't practice yet.
+        let practice: Date? = current.mine && !countedPractice ? .now : nil
+        if practice != nil { countedPractice = true }
         if last {
             cancelTurn()
             state = .finished
             sound.deactivate()
-            save()
+            save(practice: practice)
         } else {
-            move(to: index + 1, paused: paused)
+            move(to: index + 1, paused: paused, practice: practice)
         }
     }
 
@@ -170,13 +178,13 @@ import Observation
         }
     }
 
-    private func move(to position: Int, paused: Bool) {
+    private func move(to position: Int, paused: Bool, practice: Date? = nil) {
         guard track.cues.indices.contains(position) else { return }
         cancelTurn()
         index = position
         hintLevel = 0
         notice = nil
-        save(finished: false)
+        save(finished: false, practice: practice)
         if paused { state = .paused }
         else { startTurn() }
     }
@@ -261,14 +269,14 @@ import Observation
         }
     }
 
-    private func save(finished: Bool? = nil) {
+    private func save(finished: Bool? = nil, practice: Date? = nil) {
         let mark = RehearsalBookmark(index: index, identity: current.identity, hidden: hidden,
                                      automatic: automatic, finished: finished ?? self.finished)
         let previous = saving
         saving = Task { [weak self, file, role = track.role] in
             await previous?.value
             do {
-                try await RehearsalJournal.shared.save(mark, file: file, role: role)
+                try await RehearsalJournal.shared.save(mark, file: file, role: role, practice: practice)
                 self?.saveFailed = false
             } catch { self?.saveFailed = true }
         }

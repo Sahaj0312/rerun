@@ -1,30 +1,5 @@
 import SwiftUI
 
-struct RehearsalProfile: Codable {
-    var name = ""
-    var goals: Set<Goal> = []
-    var project: Project?
-
-    var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    enum Goal: String, Codable, CaseIterable {
-        case memorize = "Memorize my lines"
-        case cues = "Pick up my cues"
-        case delivery = "Work on my delivery"
-        case confidence = "Feel more confident"
-    }
-
-    enum Project: String, Codable, CaseIterable {
-        case audition = "An audition"
-        case stage = "A stage production"
-        case camera = "A film or TV shoot"
-        case classwork = "An acting class"
-        case practice = "Just practicing"
-    }
-}
-
 struct ProfileQuestions: View {
     @Binding var answers: RehearsalProfile
     let height: CGFloat
@@ -36,13 +11,14 @@ struct ProfileQuestions: View {
     @State private var advanceFeedback = false
 
     private enum Question: Int, CaseIterable {
-        case name, goals, project
+        case name, goals, project, upcoming
 
         var title: String {
             switch self {
             case .name: "What shall we call you?"
             case .goals: "What are your goals?"
             case .project: "What are you rehearsing for?"
+            case .upcoming: "Any upcoming projects?"
             }
         }
     }
@@ -52,6 +28,7 @@ struct ProfileQuestions: View {
         case .name: !answers.trimmedName.isEmpty
         case .goals: !answers.goals.isEmpty
         case .project: answers.project != nil
+        case .upcoming: true
         }
     }
 
@@ -73,6 +50,10 @@ struct ProfileQuestions: View {
                     goals.padding(.top, 24)
                 case .project:
                     projects.padding(.top, 24)
+                case .upcoming:
+                    hint("Add a show date for a countdown, or skip this and add it later in Profile.")
+                    ProjectList(projects: $answers.projects)
+                        .padding(.top, 24)
                 }
             }
             .id(question)
@@ -81,7 +62,7 @@ struct ProfileQuestions: View {
             Spacer(minLength: 28)
             Button(action: advance) {
                 HStack {
-                    Text(question == .project ? "Get started" : "Next")
+                    Text(question == .upcoming ? "Get started" : "Next")
                     Spacer()
                     Image(systemName: "arrow.right")
                 }
@@ -112,7 +93,9 @@ struct ProfileQuestions: View {
                 Wordmark()
             } else {
                 Button {
-                    changeQuestion(to: question == .goals ? .name : .goals)
+                    if let previous = Question(rawValue: question.rawValue - 1) {
+                        changeQuestion(to: previous)
+                    }
                 } label: {
                     Label("Back", systemImage: "arrow.left")
                         .font(.system(.body, design: .monospaced))
@@ -210,7 +193,8 @@ struct ProfileQuestions: View {
         switch question {
         case .name: changeQuestion(to: .goals)
         case .goals: changeQuestion(to: .project)
-        case .project: showPro()
+        case .project: changeQuestion(to: .upcoming)
+        case .upcoming: showPro()
         }
     }
 
