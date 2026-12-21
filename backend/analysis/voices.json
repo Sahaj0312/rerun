@@ -1,0 +1,170 @@
+[
+  {
+    "id": "CwhRBWXzGAHq8TQ4Fs17",
+    "name": "Roger",
+    "gender": "male",
+    "age": "middle_aged",
+    "accent": "american",
+    "description": "Laid-Back, Casual, Resonant, classy, conversational"
+  },
+  {
+    "id": "EXAVITQu4vr4xnSDxMaL",
+    "name": "Sarah",
+    "gender": "female",
+    "age": "young",
+    "accent": "american",
+    "description": "Mature, Reassuring, Confident, professional, entertainment_tv"
+  },
+  {
+    "id": "FGY2WhTYpPnrIDTdsKH5",
+    "name": "Laura",
+    "gender": "female",
+    "age": "young",
+    "accent": "american",
+    "description": "Enthusiast, Quirky Attitude, sassy, social_media"
+  },
+  {
+    "id": "IKne3meq5aSn9XLyUdCD",
+    "name": "Charlie",
+    "gender": "male",
+    "age": "young",
+    "accent": "australian",
+    "description": "Deep, Confident, Energetic, hyped, conversational"
+  },
+  {
+    "id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George",
+    "gender": "male",
+    "age": "middle_aged",
+    "accent": "british",
+    "description": "Warm, Captivating Storyteller, mature, narrative_story"
+  },
+  {
+    "id": "N2lVS1w4EtoT3dr4eOWO",
+    "name": "Callum",
+    "gender": "male",
+    "age": "middle_aged",
+    "accent": "american",
+    "description": "Husky Trickster, characters_animation"
+  },
+  {
+    "id": "SAz9YHcvj6GT2YYXdXww",
+    "name": "River",
+    "gender": "neutral",
+    "age": "middle_aged",
+    "accent": "american",
+    "description": "Relaxed, Neutral, Informative, calm, conversational"
+  },
+  {
+    "id": "SOYHLrjzK2X1ezoPC6cr",
+    "name": "Harry",
+    "gender": "male",
+    "age": "young",
+    "accent": "american",
+    "description": "Fierce Warrior, rough, characters_animation"
+  },
+  {
+    "id": "TX3LPaxmHKxFdv7VOQHJ",
+    "name": "Liam",
+    "gender": "male",
+    "age": "young",
+    "accent": "american",
+    "description": "Energetic, Social Media Creator, confident, social_media"
+  },
+  {
+    "id": "Xb7hH8MSUJpSbSDYk0k2",
+    "name": "Alice",
+    "gender": "female",
+    "age": "middle_aged",
+    "accent": "british",
+    "description": "Clear, Engaging Educator, professional, informative_educational"
+  },
+  {
+    "id": "XrExE9yKIg1WjnnlVkGX",
+    "name": "Matilda",
+    "gender": "female",
+    "age": "middle_aged",
+    "accent": "american",
+    "description": "Knowledgable, Professional, upbeat, informative_educational"
+  },
+  {
+    "id": "bIHbv24MWmeRgasZH58o",
+    "name": "Will",
+    "gender": "male",
+    "age": "young",
+    "accent": "american",
+    "description": "Relaxed Optimist, chill, conversational"
+  },
+  {
+    "id": "cgSgspJ2msm6clMCkdW9",
+    "name": "Jessica",
+    "gender": "female",
+    "age": "young",
+    "accent": "american",
+    "description": "Playful, Bright, Warm, cute, conversational"
+  },
+  {
+    "id": "cjVigY5qzO86Huf0OWal",
+    "name": "Eric",
+    "gender": "male",
+    "age": "middle_aged",
+    "accent": "american",
+    "description": "Smooth, Trustworthy, classy, conversational"
+  },
+  {
+    "id": "hpp4J3VqNfWAUOO0d1Us",
+    "name": "Bella",
+    "gender": "female",
+    "age": "middle_aged",
+    "accent": "american",
+    "description": "Professional, Bright, Warm, professional, informative_educational"
+  },
+  {
+    "id": "iP95p4xoKVk53GoZ742B",
+    "name": "Chris",
+    "gender": "male",
+    "age": "middle_aged",
+    "accent": "american",
+    "description": "Charming, Down-to-Earth, casual, conversational"
+  },
+  {
+    "id": "nPczCjzI2devNBz1zQrb",
+    "name": "Brian",
+    "gender": "male",
+    "age": "middle_aged",
+    "accent": "american",
+    "description": "Deep, Resonant and Comforting, classy, social_media"
+  },
+  {
+    "id": "onwK4e9ZLuTAKqWW03F9",
+    "name": "Daniel",
+    "gender": "male",
+    "age": "middle_aged",
+    "accent": "british",
+    "description": "Steady Broadcaster, formal, informative_educational"
+  },
+  {
+    "id": "pFZP5JQG7iQjIQuC4Bku",
+    "name": "Lily",
+    "gender": "female",
+    "age": "middle_aged",
+    "accent": "british",
+    "description": "Velvety Actress, confident, informative_educational"
+  },
+  {
+    "id": "pNInz6obpgDQGcFmaJgB",
+    "name": "Adam",
+    "gender": "male",
+    "age": "middle_aged",
+    "accent": "american",
+    "description": "Dominant, Firm, social_media"
+  },
+  {
+    "id": "pqHfZKP75CvOlQylNhV4",
+    "name": "Bill",
+    "gender": "male",
+    "age": "old",
+    "accent": "american",
+    "description": "Wise, Mature, Balanced, crisp, advertisement"
+  }
+]

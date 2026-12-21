@@ -1,0 +1,20 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "rerun-analysis",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
+  "ratelimits": [
+    { "name": "IMPORT_LIMIT", "namespace_id": "9182637", "simple": { "limit": 30, "period": 60 } },
+    { "name": "DIRECTION_LIMIT", "namespace_id": "9182639", "simple": { "limit": 30, "period": 60 } },
+    { "name": "SPEECH_LIMIT", "namespace_id": "9182640", "simple": { "limit": 90, "period": 60 } },
+    { "name": "LISTEN_LIMIT", "namespace_id": "9182641", "simple": { "limit": 90, "period": 60 } },
+    { "name": "VERIFY_LIMIT", "namespace_id": "9182638", "simple": { "limit": 90, "period": 60 } }
+  ]
+}
