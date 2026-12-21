@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "appllama-app-design-skill": {
+      "commit": "7682d2c38224e35366029dfac57e22d64d17f9f8",
+      "computedHash": "72e277fb3fd2baa1429824132269715feac74ab8cabbf7067a0fb1cddf666ffa",
+      "skillPath": "skills/appllama-app-design-skill/SKILL.md",
+      "source": "Appllama/appllama-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
